@@ -1,0 +1,6 @@
+a) NetID of first partner : jnb9552
+b) NetID of second partner : sks9535
+c) Full Name of first partner : Jeremy Bernstein
+d) Full Name of second partner : Sumit Shah
+e) Github Account Name of first partner : banananuggets21
+f) Github Account Name of second partner : sumit8692

@@ -1,0 +1,117 @@
+#
+# your_tests.flow
+# This file contains a suite of advanced test cases for extra credit.
+# Each test is designed to check a complex interaction or edge case.
+#
+
+#################################################################
+# TEST 1: Long Pipe Chain (A | B | C)
+#
+# PURPOSE: Tests that pipes are fully recursive.
+# SHELL: ls -l | grep ".c" | wc -l
+#
+# This checks if execute_pipe correctly handles a pipe-in-a-pipe.
+# We'll count how many .c files are in the directory.
+#################################################################
+
+node=list_long
+command=ls -l
+
+node=filter_c_files
+command=grep ".c"
+
+node=count_lines
+command=wc -l
+
+pipe=pipe_A_to_B
+from=list_long
+to=filter_c_files
+
+pipe=test_long_chain
+from=pipe_A_to_B
+to=count_lines
+
+#################################################################
+# TEST 2: Concatenate with stderr
+#
+# PURPOSE: Tests if concatenate and stderr work together.
+# SHELL: ( echo "---" ; mkdir a 2>&1 ) | wc
+#
+# This concatenates the output of a successful command ("---")
+# with the *error output* of a failed command (mkdir a).
+# This is a complex test of sequential execution and I/O routing.
+#################################################################
+
+node=print_separator
+command=echo "---"
+
+node=fail_mkdir
+command=mkdir a
+
+stderr=catch_mkdir_error
+from=fail_mkdir
+
+concatenate=concat_with_error
+parts=2
+part_0=print_separator
+part_1=catch_mkdir_error
+
+node=wc_for_concat
+command=wc
+
+pipe=test_concat_stderr
+from=concat_with_error
+to=wc_for_concat
+
+#################################################################
+# TEST 3: Full File I/O (Input and Output)
+#
+# PURPOSE: Tests the extra credit 'file' component completely.
+# SHELL: < foo.txt sed 's/o/u/g' > output.txt
+#
+# This uses a file for input AND a file for output in one chain.
+# It tests both 'if' blocks in execute_pipe's file handling logic.
+# (Requires 'foo.txt' to exist)
+#################################################################
+
+file=input_foo
+name=foo.txt
+
+node=sed_o_to_u
+command=sed 's/o/u/g'
+
+file=output_file
+name=output.txt
+
+pipe=read_from_file
+from=input_foo
+to=sed_o_to_u
+
+pipe=test_file_io
+from=read_from_file
+to=output_file
+
+#################################################################
+# TEST 4: Edge Case - stderr on a Successful Command
+#
+# PURPOSE: Tests an edge case for the stderr component.
+# SHELL: (ls 2>&1 > /dev/null) | wc
+#
+# What happens if we capture stderr from a command that
+# *succeeds* and produces no error? The stderr stream should
+# be empty, and 'wc' should output "0 0 0". This tests
+# that the stderr redirection works even with no data.
+#################################################################
+
+node=list_files_normal
+command=ls
+
+stderr=catch_ls_stderr
+from=list_files_normal
+
+node=wc_for_stderr
+command=wc
+
+pipe=test_empty_stderr
+from=catch_ls_stderr
+to=wc_for_stderr
